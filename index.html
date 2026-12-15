@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ガラスカード、伸縮するボタン、スライド選択、スクロールで縮むタブバー、ドロップダウンメニューを確認できる。">
+<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ガラスカード、伸縮するボタン、スライド選択、スクロールで縮むタブバー、ドロップダウンメニュー、ボトムシート/ウィンドウモーダルを確認できる。">
 <title>iOS 26 Liquid Glass Buttons</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,26 +16,53 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;
 #ui{position:fixed;inset:0;pointer-events:none;z-index:1}
 #seg,#tab,#search,.bt{position:absolute;pointer-events:auto;touch-action:none}
 #seg{display:flex;padding:4px;box-sizing:border-box;height:46px}
-#seg button{flex:1;border:0;background:none;padding:0;color:rgba(29,29,34,.7);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#seg button{flex:1;border:0;background:none;padding:0;color:#000;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #seg button.on{font-weight:700}
-#cardtext{position:absolute;margin:0;font-size:17px;line-height:1.35;color:#1d1d22;pointer-events:none}
+#cardtext{position:absolute;margin:0;font-size:17px;line-height:1.35;color:#000;pointer-events:none}
 .bt{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;white-space:nowrap}
-.bt.cancel{color:#1d1d22}.bt.accept,.bt.plant,.bt.plus{color:#fff}.bt.play{color:#1d1d22}.bt.plus{padding:0;line-height:0}.bt.trig{justify-content:space-between;padding:0 16px;color:#1d1d22;font-size:16px}.bt.plus i,.bt.trig i{display:flex}
+.bt.trig{justify-content:space-between;padding:0 16px;color:#000;font-size:16px}
+.bt.trig i{display:flex}
 #tab{display:flex;padding:4px;box-sizing:border-box;height:62px}
-#tab .ti{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;padding:0;color:rgba(29,29,34,.6);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
-#tab .ti.on{color:#1d1d22}
+#tab .ti{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;padding:0;color:#000;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+#tab .ti.on{color:#000}
 #tab.compact .ti:not(.on){display:none}
 #tab.compact .lbl{display:none}
 #menu{position:absolute;overflow:hidden;pointer-events:none;opacity:0;border-radius:20px;padding:6px 0;box-sizing:border-box;width:200px}
-#menu .mi{display:block;width:100%;height:44px;border:0;background:none;padding:0 20px;text-align:left;color:#1d1d22;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#menu .mi{display:block;width:100%;height:44px;border:0;background:none;padding:0 20px;text-align:left;color:#000;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 #search{height:62px;display:flex}
-#sbtn{position:absolute;left:0;top:0;width:62px;height:62px;border:0;background:none;color:#1d1d22;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#sin{position:absolute;left:58px;right:46px;top:0;height:62px;background:none;border:0;outline:none;color:#1d1d22;font-family:inherit;font-size:16px;font-weight:500;opacity:0;pointer-events:none}
-#sin::placeholder{color:rgba(29,29,34,.5)}
-#sx{position:absolute;right:14px;top:15px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#1d1d22;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
-#ui *{color:#000!important}
-#ui .bt.accept,#ui .bt.plant,#ui .bt.plus{color:#fff!important}
-#ui .bt.accept,#ui .bt.plant{font-weight:700}
+#sbtn{position:absolute;left:0;top:0;width:62px;height:62px;border:0;background:none;color:#000;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#sin{position:absolute;left:58px;right:46px;top:0;height:62px;background:none;border:0;outline:none;color:#000;font-family:inherit;font-size:16px;font-weight:500;opacity:0;pointer-events:none}
+#sin::placeholder{color:rgba(0,0,0,.5)}
+#sx{position:absolute;right:14px;top:15px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#000;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+#ui,#ui *{color:#000!important}
+#ui .bt.accept,#ui .bt.plant{color:#fff!important;font-weight:700}
+
+/* ---------- モーダル ---------- */
+.mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.mask.show{opacity:1;pointer-events:auto}
+.modal{position:fixed;z-index:101;color:#000;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  left:0;right:0;bottom:0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));
+  border-radius:28px 28px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.14);
+  transform:translateY(105%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.04),visibility .4s;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif}
+.modal.show{transform:translateY(0);visibility:visible}
+.grip{width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.2);margin:0 auto 14px}
+.m-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.m-title{margin:0;font-size:20px;font-weight:700}
+.m-x{width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#000;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.m-label{display:block;font-size:13px;font-weight:600;margin:0 0 8px 2px}
+.m-in{width:100%;height:48px;border:0;border-radius:14px;background:rgba(0,0,0,.06);padding:0 14px;font-family:inherit;font-size:16px;font-weight:500;color:#000;outline:none}
+.m-in::placeholder{color:rgba(0,0,0,.45)}
+.m-btns{display:flex;gap:10px;margin-top:18px}
+.m-btn{flex:1;height:50px;border:0;border-radius:16px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.m-btn.sub{background:rgba(0,0,0,.08);color:#000}
+.m-btn.pri{background:#1c7ff0;color:#fff;font-weight:700}
+@media (min-width:601px){
+  .modal{left:50%;right:auto;top:50%;bottom:auto;width:380px;padding:22px 24px 24px;border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.2);
+    transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .3s ease,opacity .3s ease,visibility .3s}
+  .modal.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+  .grip{display:none}
+}
 </style>
 </head>
 <body>
@@ -49,7 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;
   <button class="bt accept" id="b-accept">Accept</button>
   <button class="bt play" id="b-play"><i data-icon="play" data-s="18"></i>Play</button>
   <button class="bt plant" id="b-plant">Plant Seed</button>
-  <button class="bt plus" id="b-plus" aria-label="追加"><i data-icon="plus" data-s="26"></i></button>
+  <button class="bt plus" id="b-plus" aria-label="追加"></button>
   <button class="bt trig" id="b-menu"><span id="trig-l">並び替え</span><i data-icon="chev" data-s="18"></i></button>
   <div id="menu"><button class="mi">名前順</button><button class="mi">日付順</button><button class="mi">お気に入り</button></div>
   <nav id="tab">
@@ -65,6 +92,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;
   </div>
 </div>
 
+<div id="mask" class="mask"></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="grip"></div>
+  <div class="m-head">
+    <h2 class="m-title" id="m-title">新規追加</h2>
+    <button class="m-x" id="m-x" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <label class="m-label" for="m-in">名前</label>
+  <input id="m-in" class="m-in" placeholder="項目名を入力" autocomplete="off">
+  <div class="m-btns">
+    <button class="m-btn sub" id="m-cancel">キャンセル</button>
+    <button class="m-btn pri" id="m-ok">追加</button>
+  </div>
+</div>
+
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -74,7 +116,6 @@ if (!gl) { document.body.innerHTML = '<p style="padding:24px">WebGL が利用で
 
 const ICON = {
   play:'<path d="M7 4.5v15l12.5-7.5z"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
   home:'<path d="M3 11l9-8 9 8v9h-6v-6H9v6H3z"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   stack:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
@@ -95,7 +136,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uScene;
 uniform vec2 uRes;
-uniform vec4 uCard, uCancel, uAccept, uPlay, uPlant, uPlus, uSegT, uSegL, uTab, uTabL, uSearch, uMenu, uTrig, uCancelT, uAcceptT, uPlayT, uPlantT, uPlusT;
+uniform vec4 uCard, uCancel, uAccept, uPlay, uPlant, uPlus, uSegT, uSegL, uTab, uTabL, uSearch, uMenu, uTrig, uCancelT, uAcceptT, uPlayT, uPlantT, uPlusT, uPlusG;
 uniform float uCardR, uSegStr, uTabStr, uMenuR;
 
 // 角丸矩形SDF（r = min(hw,hh) でカプセル・円になる）
@@ -108,7 +149,6 @@ vec2 gr(vec2 p, vec4 s, float r){
               rb(p+vec2(0.0,0.5),s,r)-rb(p-vec2(0.0,0.5),s,r));
 }
 // 任意方向に伸ばした角丸矩形（st.xy=引っ張り方向の単位ベクトル, st.z=伸び率, 中心は固定）
-// 引っ張られた側を主に伸ばし、反対側はあまり伸びない。細くなる量は引っ張り端で最大、遠ざかるほど自然に弱まる
 float rbT(vec2 p, vec4 s, float r, vec4 st){
   vec2 rel = p - s.xy;
   vec2 u = st.xy;
@@ -128,6 +168,12 @@ float rbT(vec2 p, vec4 s, float r, vec4 st){
 vec2 grT(vec2 p, vec4 s, float r, vec4 st){
   return vec2(rbT(p+vec2(0.5,0.0),s,r,st)-rbT(p-vec2(0.5,0.0),s,r,st),
               rbT(p+vec2(0.0,0.5),s,r,st)-rbT(p-vec2(0.0,0.5),s,r,st));
+}
+// 線分（カプセル）SDF：プラス記号に使用
+float capd(vec2 p, vec2 a, vec2 b, float r){
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
 }
 vec3 samp(vec2 px){
   vec2 u = clamp(px/uRes, 0.002, 0.998);
@@ -199,6 +245,14 @@ void main(){
   st = uPlusT; s = uPlus; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
   col = shade(col, d, 0.22); col = solid(col, p, d, g, vec3(0.09,0.45,0.93), 1.0);
 
+  // 追加の丸の中のプラス記号（白）：WebGL内で描画するので他の要素より手前に出ない
+  {
+    float pg = min(capd(p, uPlusG.xy + vec2(0.0, -uPlusG.z), uPlusG.xy + vec2(0.0, uPlusG.z), uPlusG.w),
+                   capd(p, uPlusG.xy + vec2(-uPlusG.z, 0.0), uPlusG.xy + vec2(uPlusG.z, 0.0), uPlusG.w));
+    float m = 1.0 - smoothstep(-0.6, 0.6, pg);
+    col = mix(col, vec3(1.0), m);
+  }
+
   // 並び替えボタン（ガラス）とメニュー（ガラス）
   s = uTrig; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
   col = shade(col, d, 0.1); col = glass(col, p, d, g, 0.7);
@@ -245,7 +299,7 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 
 const U = {};
-['uScene','uRes','uCard','uCardR','uCancel','uAccept','uPlay','uPlant','uPlus','uSegT','uSegL','uTab','uTabL','uSearch','uSegStr','uTabStr','uMenu','uTrig','uMenuR','uCancelT','uAcceptT','uPlayT','uPlantT','uPlusT']
+['uScene','uRes','uCard','uCardR','uCancel','uAccept','uPlay','uPlant','uPlus','uSegT','uSegL','uTab','uTabL','uSearch','uSegStr','uTabStr','uMenu','uTrig','uMenuR','uCancelT','uAcceptT','uPlayT','uPlantT','uPlusT','uPlusG']
   .forEach(n => U[n] = gl.getUniformLocation(pr, n));
 gl.uniform1i(U.uScene, 0);
 
@@ -280,8 +334,9 @@ const BT = [
   { id:'b-play', u:'uPlay' }, { id:'b-plant', u:'uPlant' }, { id:'b-plus', u:'uPlus' }
 ].map(o => Object.assign(o, {
   el: $(o.id), hw:0, hh:0, cx:0, cy:0, drag:false, sx:0, sy:0, mv:0, hold:0,
-  gx:1, gy:1, vgx:0, vgy:0, tgx:1, tgy:1, press:1, ux:0, uy:0
+  gx:1, gy:1, vgx:0, vgy:0, tgx:1, tgy:1, press:1, ux:0, uy:0, pe:1
 }));
+const PLUS = BT[4];
 
 // ---------- Layout ----------
 function resize(){
@@ -298,7 +353,6 @@ function resize(){
   Object.assign(segEl.style, { left:SEG.x+'px', top:SEG.y+'px', width:sw+'px' });
 
   const cw = Math.min(W - 40, 340), ch = 186;
-  // ボタン群を「セグメント」と「タブバー」の間の中央に配置（上下の重なりを防ぐ）
   const topA = SEG.y + 46 + 24, botA = S.H - (W < 600 ? 16 : 28) - 62 - 24;
   const groupH = ch + 22 + 52 + 22 + 64;
   CARD = { x:(W - cw)/2, y:topA + Math.max(0, (botA - topA - groupH) / 2), w:cw, h:ch };
@@ -323,7 +377,6 @@ addEventListener('resize', resize);
 resize();
 
 const cap = o => [o.x + o.w/2, o.y + o.h/2, o.w/2, o.h/2];
-const toU = (cx, cy, hw, hh) => [cx, cy, hw, hh];
 function lensCap(r, pos, n, sc, vel){
   const pad = 4, slot = (r.w - pad*2) / n;
   const stretch = Math.min(8, Math.abs(vel) * 3);
@@ -368,6 +421,30 @@ function drawScene(t, W, H, sy){
   });
 }
 
+// ---------- Modal ----------
+const mask = $('mask'), modal = $('modal'), mIn = $('m-in');
+function openModal(){
+  mask.classList.add('show'); modal.classList.add('show');
+  setTimeout(() => mIn.focus({ preventScroll: true }), 220);
+}
+function closeModal(){
+  mask.classList.remove('show'); modal.classList.remove('show');
+  mIn.blur();
+}
+function isModalOpen(){ return modal.classList.contains('show'); }
+function submitModal(){
+  const v = mIn.value.trim();
+  if (v) ROWS.push(v);
+  mIn.value = '';
+  closeModal();
+}
+PLUS.el.addEventListener('click', () => { if (lastMv <= 6) openModal(); });
+mask.addEventListener('click', closeModal);
+$('m-x').addEventListener('click', closeModal);
+$('m-cancel').addEventListener('click', closeModal);
+$('m-ok').addEventListener('click', submitModal);
+mIn.addEventListener('keydown', e => { if (e.key === 'Enter') submitModal(); });
+
 // ---------- Input ----------
 BT.forEach(b => {
   b.el.addEventListener('pointerdown', e => {
@@ -378,7 +455,6 @@ BT.forEach(b => {
     if (!b.drag) return;
     const dx = e.clientX - b.sx, dy = e.clientY - b.sy;
     b.mv = Math.max(b.mv, Math.hypot(dx, dy));
-    // 引っ張った方向（斜めも可）に伸ばす。中心は固定
     const L = Math.hypot(dx, dy) || 1;
     b.ux = dx / L; b.uy = dy / L;
     b.tgx = 1 + 0.5 * Math.tanh(L / (Math.max(b.hw, b.hh) * 0.9));
@@ -387,7 +463,7 @@ BT.forEach(b => {
     if (!b.drag) return;
     b.drag = false;
     b.tgx = 1; b.tgy = 1;
-    if (b.mv < 6) { b.vgy = 2.2; b.vgx = 0.6; }   // タップ：プルッと一度弾む
+    if (b.mv < 6) { b.vgy = 2.2; b.vgx = 0.6; }
   };
   b.el.addEventListener('pointerup', up);
   b.el.addEventListener('pointercancel', up);
@@ -455,7 +531,11 @@ function openSearch(){ S.search = true; S.smT = 1; S.mT = 0; setTimeout(() => si
 function closeSearch(){ S.search = false; S.smT = 0; sin.blur(); sin.value = ''; }
 sbtn.addEventListener('click', () => { if (!S.search) openSearch(); });
 sx.addEventListener('click', closeSearch);
-addEventListener('keydown', e => { if (e.key === 'Escape' && S.search) closeSearch(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (isModalOpen()) closeModal();
+  else if (S.search) closeSearch();
+});
 
 // ドロップダウン（並び替え）
 let menuOpen = false, MO = 0, MV = 0, E = 0, EV = 0;
@@ -466,11 +546,13 @@ menuEl.querySelectorAll('.mi').forEach(m => m.addEventListener('click', () => {
 }));
 
 cv.addEventListener('pointerdown', e => {
+  if (isModalOpen()) return;
   if (S.search) closeSearch();
   menuOpen = false;
   S.sd = true; S.ly = e.clientY; S.sv = 0;
 });
 addEventListener('wheel', e => {
+  if (isModalOpen()) return;
   S.scroll += e.deltaY; S.sv = 0;
   if (e.deltaY > 4) S.mT = 1; else if (e.deltaY < -4) S.mT = 0;
 }, { passive: true });
@@ -487,7 +569,7 @@ function frame(now){
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   S.t += dt;
   const W = S.W, H = S.H;
-  const maxS = Math.max(0, CARD.y + CARD.h + 180 + 4*64 + 60 - H);
+  const maxS = Math.max(0, CARD.y + CARD.h + 180 + ROWS.length*64 + 60 - H);
 
   if (!S.sd) { S.scroll += S.sv * dt; S.sv *= Math.pow(0.02, dt); }
   if (S.scroll <= 0) { S.scroll = 0; S.sv = 0; S.mT = 0; }
@@ -536,11 +618,7 @@ function frame(now){
   Object.assign(searchEl.style, { left:SR.x+'px', top:SR.y+'px', width:SR.w+'px' });
   sin.style.opacity = sx.style.opacity = S.sm;
   sin.style.pointerEvents = sx.style.pointerEvents = S.sm > 0.8 ? 'auto' : 'none';
-  segBtns.forEach((b, i) => {
-    const a = Math.max(0, 1 - Math.abs(seg.x - i));
-    b.style.color = `rgba(29,29,34,${(0.7 + 0.3*a).toFixed(3)})`;
-    b.classList.toggle('on', a > 0.5);
-  });
+  segBtns.forEach((b, i) => b.classList.toggle('on', Math.max(0, 1 - Math.abs(seg.x - i)) > 0.5));
   tabBtns.forEach((b, i) => b.classList.toggle('on', Math.abs(tab.x - i) < 0.5));
 
   // 出現アニメーション：バネでポッと大きくなる
@@ -548,7 +626,6 @@ function frame(now){
   cardText.style.opacity = Math.max(0, Math.min(1, E));
   cardText.style.transform = `scale(${E})`;
 
-  // Uniforms
   // メニュー：ボタンの角から斜めに広がる（バネで少し行き過ぎる）
   MV += (-200 * (MO - (menuOpen ? 1 : 0)) - 16 * MV) * dt; MO += MV * dt;
   const P = Math.max(0, Math.min(1.06, MO));
@@ -572,14 +649,16 @@ function frame(now){
   gl.uniform1f(U.uCardR, 30);
   BT.forEach(b => {
     const pe = b.press * E;
+    b.pe = pe;
     gl.uniform4f(U[b.u], b.cx, b.cy, b.hw * pe, b.hh * pe);
     const k = Math.min(1.5, Math.max(0.85, b.gx));
     gl.uniform4f(U[b.u + 'T'], b.ux, b.uy, k, 0);
-    // 文字もガラスと同じ引っ張り方向で伸ばす
     const a = Math.atan2(b.uy, b.ux) * 180 / Math.PI;
     b.el.style.transform = `rotate(${a}deg) scale(${k * pe}, ${pe}) rotate(${-a}deg)`;
     b.el.style.opacity = Math.min(1, Math.max(0, E));
   });
+  // プラス記号：ボタンの伸縮に合わせて WebGL 内で描画（xy=中心, z=腕の長さ, w=線の太さ）
+  gl.uniform4f(U.uPlusG, PLUS.cx, PLUS.cy, 7.6 * PLUS.pe, 1.2 * PLUS.pe);
   gl.uniform4f(U.uSegT, ...cap(SEG));
   gl.uniform4f(U.uSegL, ...lensCap(SEG, seg.x, 4, seg.sc, seg.v));
   gl.uniform1f(U.uSegStr, 1.2 + 0.24 * seg.press);
