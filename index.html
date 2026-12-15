@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ガラスカード、伸縮するボタン、スライド選択、スクロールで縮むタブバー、ドロップダウンメニュー、ボトムシート/ウィンドウモーダルを確認できる。">
+<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ガラスカード、伸縮するボタン、スライド選択、スクロールで縮むタブバー、ドロップダウンメニュー、iOS風のボトムシート/ウィンドウモーダル、トグルスイッチを確認できる。">
 <title>iOS 26 Liquid Glass Buttons</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 i{display:flex;font-style:normal}
-html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#000;font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none}
 #ui{position:fixed;inset:0;pointer-events:none;z-index:1}
 #seg,#tab,#search,.bt{position:absolute;pointer-events:auto;touch-action:none}
@@ -37,31 +37,69 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;
 #ui,#ui *{color:#000!important}
 #ui .bt.accept,#ui .bt.plant{color:#fff!important;font-weight:700}
 
-/* ---------- モーダル ---------- */
-.mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s ease}
+/* ---------- モーダル共通（iOS 26 シート準拠） ---------- */
+.mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .35s ease}
 .mask.show{opacity:1;pointer-events:auto}
-.modal{position:fixed;z-index:101;color:#000;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
-  left:0;right:0;bottom:0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));
-  border-radius:28px 28px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.14);
-  transform:translateY(105%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.04),visibility .4s;
-  font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif}
-.modal.show{transform:translateY(0);visibility:visible}
-.grip{width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.2);margin:0 auto 14px}
-.m-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.m-title{margin:0;font-size:20px;font-weight:700}
-.m-x{width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#000;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.m-label{display:block;font-size:13px;font-weight:600;margin:0 0 8px 2px}
-.m-in{width:100%;height:48px;border:0;border-radius:14px;background:rgba(0,0,0,.06);padding:0 14px;font-family:inherit;font-size:16px;font-weight:500;color:#000;outline:none}
-.m-in::placeholder{color:rgba(0,0,0,.45)}
-.m-btns{display:flex;gap:10px;margin-top:18px}
-.m-btn{flex:1;height:50px;border:0;border-radius:16px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
-.m-btn.sub{background:rgba(0,0,0,.08);color:#000}
-.m-btn.pri{background:#1c7ff0;color:#fff;font-weight:700}
+.modal{position:fixed;z-index:101;color:#000;visibility:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif;
+  background:rgba(246,246,248,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),0 10px 36px rgba(0,0,0,.12);
+  left:8px;right:8px;bottom:8px;border-radius:38px;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 12px);
+  transform:translateY(calc(100% + 24px));transition:transform .5s cubic-bezier(.32,.72,0,1),visibility .5s}
+.modal.show{transform:none;visibility:visible}
+.grip{width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:0 auto 6px}
+.m-nav{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px}
+.m-title{margin:0;font-size:17px;font-weight:600}
+.m-tx{background:none;border:0;padding:8px 0;font-family:inherit;font-size:17px;font-weight:400;color:#007aff;cursor:pointer}
+.m-tx.bold{font-weight:600}
+.m-tx:disabled{color:rgba(60,60,67,.3);cursor:default}
+.m-tbar{display:none;position:relative;height:40px;align-items:center;gap:8px;padding:0 14px}
+.tl{width:12px;height:12px;border-radius:50%;border:0;padding:0;margin:0;display:block;flex:none}
+.tl.close{background:#ff5f57;cursor:pointer;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.tl.min{background:#febc2e;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.tl.zoom{background:#28c840;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.m-ttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;pointer-events:none}
+.m-body{padding:6px 16px 0}
+.m-sec{font-size:13px;color:rgba(60,60,67,.6);padding:0 16px 6px}
+.m-group{background:#fff;border-radius:10px;overflow:hidden}
+.m-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;font-size:17px;cursor:default}
+.m-row + .m-row{border-top:.5px solid rgba(60,60,67,.18)}
+.m-in{flex:1;min-width:0;border:0;outline:none;background:none;font-family:inherit;font-size:17px;font-weight:400;text-align:right;color:#000;padding:12px 0}
+.m-in::placeholder{color:rgba(60,60,67,.4)}
+.m-foot{font-size:13px;color:rgba(60,60,67,.6);padding:8px 16px 0}
+.m-btns{display:none}
+.m-btn{height:28px;padding:0 14px;border:0;border-radius:6px;font-family:inherit;font-size:13px;cursor:pointer;color:#000}
+.m-btn.sub{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.05)}
+.m-btn.pri{background:#007aff;color:#fff;font-weight:600}
+.m-btn.pri:disabled{opacity:.4;cursor:default}
+
+/* ---------- トグルスイッチ（iOS 準拠） ---------- */
+.switch{position:relative;display:inline-block;flex:none;width:51px;height:31px;border-radius:999px;background:#e9e9eb;cursor:pointer;transition:background .3s cubic-bezier(.3,.7,.3,1)}
+.switch.on{background:#34c759}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.switch .knob{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:999px;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);
+  transition:transform .4s cubic-bezier(.3,1.25,.5,1),width .25s ease}
+.switch.on .knob{transform:translateX(20px)}
+.switch:active .knob{width:33px}
+.switch.on:active .knob{transform:translateX(14px)}
+.switch input:focus-visible ~ .knob{box-shadow:0 0 0 3px rgba(0,122,255,.45),0 3px 8px rgba(0,0,0,.15)}
+
 @media (min-width:601px){
-  .modal{left:50%;right:auto;top:50%;bottom:auto;width:380px;padding:22px 24px 24px;border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.2);
-    transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .3s ease,opacity .3s ease,visibility .3s}
+  .modal{left:50%;right:auto;top:50%;bottom:auto;width:440px;padding:0;border-radius:14px;
+    background:rgba(238,238,241,.94);box-shadow:0 0 0 .5px rgba(0,0,0,.3),0 24px 60px rgba(0,0,0,.28);
+    transform:translate(-50%,-48%) scale(.97);opacity:0;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility .3s}
   .modal.show{transform:translate(-50%,-50%) scale(1);opacity:1}
-  .grip{display:none}
+  .grip,.m-nav{display:none}
+  .m-tbar{display:flex}
+  .m-body{padding:14px 20px 0}
+  .m-sec{padding:0 2px 6px}
+  .m-foot{padding:8px 2px 0}
+  .m-btns{display:flex;justify-content:flex-end;gap:10px;padding:18px 0 20px}
+  .m-group{border-radius:8px}
+  .m-row{min-height:38px;font-size:13px}
+  .m-in{font-size:13px}
 }
 </style>
 </head>
@@ -95,15 +133,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#1d1d22;
 <div id="mask" class="mask"></div>
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <div class="grip"></div>
-  <div class="m-head">
+
+  <!-- スマホ：ナビゲーションバー -->
+  <div class="m-nav">
+    <button class="m-tx" data-act="cancel">キャンセル</button>
     <h2 class="m-title" id="m-title">新規追加</h2>
-    <button class="m-x" id="m-x" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="m-tx bold" data-act="ok" disabled>追加</button>
   </div>
-  <label class="m-label" for="m-in">名前</label>
-  <input id="m-in" class="m-in" placeholder="項目名を入力" autocomplete="off">
-  <div class="m-btns">
-    <button class="m-btn sub" id="m-cancel">キャンセル</button>
-    <button class="m-btn pri" id="m-ok">追加</button>
+
+  <!-- PC：ウィンドウのタイトルバー -->
+  <div class="m-tbar">
+    <button class="tl close" data-act="cancel" aria-label="閉じる"></button>
+    <span class="tl min" aria-hidden="true"></span>
+    <span class="tl zoom" aria-hidden="true"></span>
+    <span class="m-ttl">新規追加</span>
+  </div>
+
+  <div class="m-body">
+    <div class="m-sec">項目</div>
+    <div class="m-group">
+      <label class="m-row">
+        <span>名前</span>
+        <input id="m-in" class="m-in" placeholder="項目名" autocomplete="off">
+      </label>
+      <div class="m-row">
+        <span>お気に入り</span>
+        <label class="switch" id="fav-sw">
+          <input type="checkbox" id="m-fav" role="switch" aria-label="お気に入り">
+          <span class="knob"></span>
+        </label>
+      </div>
+    </div>
+    <div class="m-foot">入力した項目は一覧の末尾に追加されます。</div>
+
+    <!-- PC：ウィンドウ下部のボタン -->
+    <div class="m-btns">
+      <button class="m-btn sub" data-act="cancel">キャンセル</button>
+      <button class="m-btn pri" data-act="ok" disabled>追加</button>
+    </div>
   </div>
 </div>
 
@@ -212,8 +279,9 @@ vec3 solid(vec3 base, vec2 p, float d, vec2 g, vec3 tint, float a){
   vec3 c = tint * (1.0 + 0.05*top) + vec3(rim*0.3*(0.5+top));
   return mix(base, c, cov*a);
 }
+// 影（シャドウ）：控えめ
 vec3 shade(vec3 c, float d, float a){
-  float s = (1.0 - smoothstep(0.0, 14.0, d)) * step(0.0, d);
+  float s = (1.0 - smoothstep(0.0, 12.0, d)) * step(0.0, d);
   return c * (1.0 - a*s);
 }
 void main(){
@@ -223,29 +291,29 @@ void main(){
 
   // カード（ガラス）
   d = rb(p, uCard, uCardR); g = gr(p, uCard, uCardR);
-  col = shade(col, d, 0.08); col = glass(col, p, d, g, 0.7);
+  col = shade(col, d, 0.03); col = glass(col, p, d, g, 0.7);
 
   // Cancel（グレー）
   st = uCancelT; s = uCancel; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.1); col = solid(col, p, d, g, vec3(0.86,0.87,0.90), 0.92);
+  col = shade(col, d, 0.04); col = solid(col, p, d, g, vec3(0.86,0.87,0.90), 0.92);
 
   // Accept（青）
   st = uAcceptT; s = uAccept; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.18); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
+  col = shade(col, d, 0.07); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
 
   // Play（ガラス）
   st = uPlayT; s = uPlay; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.08); col = glass(col, p, d, g, 0.7);
+  col = shade(col, d, 0.03); col = glass(col, p, d, g, 0.7);
 
   // Plant Seed（青）
   st = uPlantT; s = uPlant; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.18); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
+  col = shade(col, d, 0.07); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
 
   // 追加の丸（青）
   st = uPlusT; s = uPlus; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.22); col = solid(col, p, d, g, vec3(0.09,0.45,0.93), 1.0);
+  col = shade(col, d, 0.09); col = solid(col, p, d, g, vec3(0.09,0.45,0.93), 1.0);
 
-  // 追加の丸の中のプラス記号（白）：WebGL内で描画するので他の要素より手前に出ない
+  // 追加の丸の中のプラス記号（白）：WebGL内で描画
   {
     float pg = min(capd(p, uPlusG.xy + vec2(0.0, -uPlusG.z), uPlusG.xy + vec2(0.0, uPlusG.z), uPlusG.w),
                    capd(p, uPlusG.xy + vec2(-uPlusG.z, 0.0), uPlusG.xy + vec2(uPlusG.z, 0.0), uPlusG.w));
@@ -255,9 +323,9 @@ void main(){
 
   // 並び替えボタン（ガラス）とメニュー（ガラス）
   s = uTrig; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
-  col = shade(col, d, 0.1); col = glass(col, p, d, g, 0.7);
+  col = shade(col, d, 0.04); col = glass(col, p, d, g, 0.7);
   s = uMenu; r = min(uMenuR, min(s.z, s.w)); d = rb(p, s, r); g = gr(p, s, r);
-  col = shade(col, d, 0.12); col = glass(col, p, d, g, 0.6);
+  col = shade(col, d, 0.05); col = glass(col, p, d, g, 0.6);
 
   // ナビゲーション（ガラス）
   s = uSegT; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
@@ -265,9 +333,9 @@ void main(){
   s = uSegL; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
   col = glass(col, p, d, g, uSegStr);
   s = uTab; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
-  col = shade(col, d, 0.2); col = glass(col, p, d, g, 0.8);
+  col = shade(col, d, 0.08); col = glass(col, p, d, g, 0.8);
   s = uSearch; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
-  col = shade(col, d, 0.2); col = glass(col, p, d, g, 0.8);
+  col = shade(col, d, 0.08); col = glass(col, p, d, g, 0.8);
   s = uTabL; r = min(s.z, s.w); d = rb(p, s, r); g = gr(p, s, r);
   col = glass(col, p, d, g, uTabStr);
 
@@ -314,6 +382,7 @@ const NPAT = ctx.createPattern(NZ, 'repeat');
 
 const FF = '-apple-system,BlinkMacSystemFont,Inter,"Noto Sans JP",sans-serif';
 const ROWS = ['空間オーディオ', 'ノイズ制御', 'ロスレス再生', 'Liquid Glass の反射'];
+const ROW_H = 64, ROW_BODY = 52;
 
 // ---------- State ----------
 const S = { W:0, H:0, d:1, t:0, scroll:0, sv:0, sd:false, ly:0, mT:0, m:0, smT:0, sm:0, search:false };
@@ -321,6 +390,7 @@ const seg = { x:0, v:0, t:0, press:0, pt:0, sc:1, scv:0 };
 const tab = { x:0, v:0, t:0, press:0, pt:0, sc:1, scv:0 };
 let SEG = { x:0, y:0, w:0, h:46 };
 let CARD = { x:0, y:0, w:0, h:0 };
+const BAND = { y:0, h:0 };          // 背景リストを表示する帯（ボタン群とタブバーの間）
 let swipe = null, lastMv = 0;
 
 const segEl = $('seg'), tabEl = $('tab'), searchEl = $('search'), sin = $('sin'), sx = $('sx'), sbtn = $('sbtn');
@@ -372,6 +442,11 @@ function resize(){
     b.cx = q.x + q.w/2; b.cy = q.y + q.h/2; b.hw = q.w/2; b.hh = q.h/2;
     Object.assign(b.el.style, { left:q.x+'px', top:q.y+'px', width:q.w+'px', height:q.h+'px' });
   });
+
+  // 背景リストの帯：ボタン群の下端〜タブバーの上端の間だけに表示（重ならない）
+  const tabTop = S.H - (W < 600 ? 16 : 28) - 62;
+  BAND.y = CARD.y + ch + 160 + 16;
+  BAND.h = Math.max(0, tabTop - 12 - BAND.y);
 }
 addEventListener('resize', resize);
 resize();
@@ -409,23 +484,34 @@ function drawScene(t, W, H, sy){
   ctx.fillStyle = NPAT; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
+  // リストは帯の中だけに描画（ボタンやタブバーと重ならないようクリップ）
   const cw = Math.min(W - 32, 520), cx = (W - cw) / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, BAND.y, W, BAND.h); ctx.clip();
   ctx.textAlign = 'left';
   ROWS.forEach((txt, i) => {
-    const y = CARD.y + CARD.h + 180 + i*64 - sy;
-    if (y > H + 20 || y < -70) return;
-    rr(cx, y, cw, 52, 18);
+    const y = BAND.y + i*ROW_H - sy;
+    if (y > BAND.y + BAND.h || y < BAND.y - ROW_BODY) return;
+    rr(cx, y, cw, ROW_BODY, 18);
     ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
     ctx.fillStyle = '#000'; ctx.font = `600 15px ${FF}`;
     ctx.fillText(txt, cx + 20, y + 32);
   });
+  ctx.restore();
 }
 
 // ---------- Modal ----------
-const mask = $('mask'), modal = $('modal'), mIn = $('m-in');
+const mask = $('mask'), modal = $('modal'), mIn = $('m-in'), mFav = $('m-fav'), favSw = $('fav-sw');
+const okBtns = [...document.querySelectorAll('[data-act="ok"]')];
+function syncOk(){
+  const ok = mIn.value.trim().length > 0;
+  okBtns.forEach(b => b.disabled = !ok);
+}
 function openModal(){
+  mIn.value = ''; mFav.checked = false; favSw.classList.remove('on');
+  syncOk();
   mask.classList.add('show'); modal.classList.add('show');
-  setTimeout(() => mIn.focus({ preventScroll: true }), 220);
+  setTimeout(() => mIn.focus({ preventScroll: true }), 320);
 }
 function closeModal(){
   mask.classList.remove('show'); modal.classList.remove('show');
@@ -434,16 +520,18 @@ function closeModal(){
 function isModalOpen(){ return modal.classList.contains('show'); }
 function submitModal(){
   const v = mIn.value.trim();
-  if (v) ROWS.push(v);
-  mIn.value = '';
+  if (!v) return;
+  ROWS.push((mFav.checked ? '★ ' : '') + v);
   closeModal();
 }
 PLUS.el.addEventListener('click', () => { if (lastMv <= 6) openModal(); });
 mask.addEventListener('click', closeModal);
-$('m-x').addEventListener('click', closeModal);
-$('m-cancel').addEventListener('click', closeModal);
-$('m-ok').addEventListener('click', submitModal);
+document.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => {
+  if (el.dataset.act === 'ok') submitModal(); else closeModal();
+}));
+mIn.addEventListener('input', syncOk);
 mIn.addEventListener('keydown', e => { if (e.key === 'Enter') submitModal(); });
+mFav.addEventListener('change', () => favSw.classList.toggle('on', mFav.checked));
 
 // ---------- Input ----------
 BT.forEach(b => {
@@ -569,7 +657,7 @@ function frame(now){
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   S.t += dt;
   const W = S.W, H = S.H;
-  const maxS = Math.max(0, CARD.y + CARD.h + 180 + ROWS.length*64 + 60 - H);
+  const maxS = Math.max(0, ROWS.length * ROW_H - (ROW_H - ROW_BODY) - BAND.h);
 
   if (!S.sd) { S.scroll += S.sv * dt; S.sv *= Math.pow(0.02, dt); }
   if (S.scroll <= 0) { S.scroll = 0; S.sv = 0; S.mT = 0; }
