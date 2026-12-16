@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ガラスカード、伸縮するボタン、スライド選択、スクロールで縮むタブバー、ドロップダウンメニュー、iOS風のボトムシート/ウィンドウモーダル、トグルスイッチを確認できる。">
+<meta name="claude:search" content="iOS 26風のLiquid GlassボタンをWebGLで再現したデモ。ミント色のガラスピル、円形のペン/星ボタン、ガラスカード、スライド選択、スクロールで縮むタブバー、ドロップダウンメニュー、すりガラスのモーダル、トグルスイッチを確認できる。">
 <title>iOS 26 Liquid Glass Buttons</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#000;fon
 #seg button{flex:1;border:0;background:none;padding:0;color:#000;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #seg button.on{font-weight:700}
 #cardtext{position:absolute;margin:0;font-size:17px;line-height:1.35;color:#000;pointer-events:none}
-.bt{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;white-space:nowrap}
+.bt{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;white-space:nowrap;border-radius:999px}
 .bt.trig{justify-content:space-between;padding:0 16px;color:#000;font-size:16px}
 .bt.trig i{display:flex}
 #tab{display:flex;padding:4px;box-sizing:border-box;height:62px}
@@ -35,71 +35,62 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#000;fon
 #sin::placeholder{color:rgba(0,0,0,.5)}
 #sx{position:absolute;right:14px;top:15px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#000;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
 #ui,#ui *{color:#000!important}
-#ui .bt.accept,#ui .bt.plant{color:#fff!important;font-weight:700}
+#ui .bt.plant{color:#fff!important;font-weight:700}
 
-/* ---------- モーダル共通（iOS 26 シート準拠） ---------- */
-.mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .35s ease}
+/* ---------- モーダル共通（大きな角丸のすりガラスシート） ---------- */
+.mask{position:fixed;inset:0;z-index:100;background:rgba(20,22,30,.12);opacity:0;pointer-events:none;transition:opacity .4s ease}
 .mask.show{opacity:1;pointer-events:auto}
-.modal{position:fixed;z-index:101;color:#000;visibility:hidden;
+.modal{position:fixed;z-index:101;color:#000;visibility:hidden;display:flex;flex-direction:column;
   font-family:-apple-system,BlinkMacSystemFont,"Inter","Noto Sans JP",sans-serif;
-  background:rgba(246,246,248,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),0 10px 36px rgba(0,0,0,.12);
-  left:8px;right:8px;bottom:8px;border-radius:38px;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 12px);
-  transform:translateY(calc(100% + 24px));transition:transform .5s cubic-bezier(.32,.72,0,1),visibility .5s}
+  left:10px;right:10px;bottom:10px;top:max(72px,11vh);border-radius:46px;
+  background:linear-gradient(180deg,rgba(255,255,255,.66) 0%,rgba(244,246,249,.6) 100%);
+  -webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.95),0 16px 46px rgba(0,0,0,.12);
+  transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1),visibility .55s}
 .modal.show{transform:none;visibility:visible}
-.grip{width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:0 auto 6px}
-.m-nav{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px}
-.m-title{margin:0;font-size:17px;font-weight:600}
-.m-tx{background:none;border:0;padding:8px 0;font-family:inherit;font-size:17px;font-weight:400;color:#007aff;cursor:pointer}
-.m-tx.bold{font-weight:600}
-.m-tx:disabled{color:rgba(60,60,67,.3);cursor:default}
-.m-tbar{display:none;position:relative;height:40px;align-items:center;gap:8px;padding:0 14px}
-.tl{width:12px;height:12px;border-radius:50%;border:0;padding:0;margin:0;display:block;flex:none}
-.tl.close{background:#ff5f57;cursor:pointer;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
-.tl.min{background:#febc2e;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
-.tl.zoom{background:#28c840;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
-.m-ttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;pointer-events:none}
-.m-body{padding:6px 16px 0}
-.m-sec{font-size:13px;color:rgba(60,60,67,.6);padding:0 16px 6px}
-.m-group{background:#fff;border-radius:10px;overflow:hidden}
-.m-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;font-size:17px;cursor:default}
-.m-row + .m-row{border-top:.5px solid rgba(60,60,67,.18)}
-.m-in{flex:1;min-width:0;border:0;outline:none;background:none;font-family:inherit;font-size:17px;font-weight:400;text-align:right;color:#000;padding:12px 0}
-.m-in::placeholder{color:rgba(60,60,67,.4)}
-.m-foot{font-size:13px;color:rgba(60,60,67,.6);padding:8px 16px 0}
-.m-btns{display:none}
-.m-btn{height:28px;padding:0 14px;border:0;border-radius:6px;font-family:inherit;font-size:13px;cursor:pointer;color:#000}
-.m-btn.sub{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.05)}
-.m-btn.pri{background:#007aff;color:#fff;font-weight:600}
-.m-btn.pri:disabled{opacity:.4;cursor:default}
+.grip{flex:none;width:40px;height:5px;border-radius:3px;background:rgba(120,120,128,.45);margin:10px auto 0}
+.m-x{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:rgba(120,120,128,.14);color:#000;display:flex;align-items:center;justify-content:center;z-index:2;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.m-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 26px calc(env(safe-area-inset-bottom,0px) + 26px)}
+.m-title{margin:0;text-align:center;font-size:30px;font-weight:700;letter-spacing:-.3px}
+.m-sub{margin:6px 0 0;text-align:center;font-size:15px;color:rgba(60,60,67,.66)}
+.m-field{margin-top:30px;height:58px;border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;align-items:center;padding:0 20px}
+.m-in{flex:1;min-width:0;border:0;outline:none;background:none;font-family:inherit;font-size:18px;font-weight:500;color:#000}
+.m-in::placeholder{color:rgba(60,60,67,.42)}
+.m-row{margin-top:12px;height:58px;border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 20px;font-size:18px;font-weight:500}
+.m-btns{display:flex;gap:12px;margin-top:26px}
+.m-btn{flex:1;height:56px;border:0;border-radius:28px;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;color:#000}
+.m-btn.sub{background:rgba(120,120,128,.16)}
+.m-btn.pri{background:#007aff;color:#fff}
+.m-btn.pri:disabled{opacity:.38;cursor:default}
 
-/* ---------- トグルスイッチ（iOS 準拠） ---------- */
-.switch{position:relative;display:inline-block;flex:none;width:51px;height:31px;border-radius:999px;background:#e9e9eb;cursor:pointer;transition:background .3s cubic-bezier(.3,.7,.3,1)}
-.switch.on{background:#34c759}
-.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
-.switch .knob{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:999px;background:#fff;
-  box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);
-  transition:transform .4s cubic-bezier(.3,1.25,.5,1),width .25s ease}
-.switch.on .knob{transform:translateX(20px)}
-.switch:active .knob{width:33px}
-.switch.on:active .knob{transform:translateX(14px)}
-.switch input:focus-visible ~ .knob{box-shadow:0 0 0 3px rgba(0,122,255,.45),0 3px 8px rgba(0,0,0,.15)}
+/* ---------- トグルスイッチ（白いトラックの中をガラスのカプセルが動く） ---------- */
+.switch{position:relative;display:inline-block;flex:none;width:72px;height:38px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#f4f5f8 0%,#e3e5ea 100%);
+  box-shadow:inset 0 1.5px 3px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(0,0,0,.05),0 1px 0 rgba(255,255,255,.9)}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:3}
+.switch .knob{position:absolute;top:3px;left:3px;width:36px;height:32px;border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,#f1f2f5 100%);
+  box-shadow:0 4px 10px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.12),inset 0 0 0 1px rgba(255,255,255,.95);
+  transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
+.switch .fill{position:absolute;inset:3px;border-radius:999px;opacity:0;transition:opacity .35s ease;
+  background:linear-gradient(180deg,#8ae69a 0%,#3ccf63 45%,#2bb34f 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.08)}
+.switch.on .knob{transform:translateX(30px)}
+.switch.on .fill{opacity:1}
+.switch.press .knob{width:50px}
+.switch.on.press .knob{transform:translateX(20px)}
+.switch input:focus-visible ~ .knob{box-shadow:0 0 0 3px rgba(0,122,255,.4),0 4px 10px rgba(0,0,0,.16)}
 
+/* ---------- PC：中央のウィンドウ ---------- */
 @media (min-width:601px){
-  .modal{left:50%;right:auto;top:50%;bottom:auto;width:440px;padding:0;border-radius:14px;
-    background:rgba(238,238,241,.94);box-shadow:0 0 0 .5px rgba(0,0,0,.3),0 24px 60px rgba(0,0,0,.28);
-    transform:translate(-50%,-48%) scale(.97);opacity:0;
-    transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility .3s}
+  .modal{left:50%;right:auto;bottom:auto;top:50%;width:440px;height:auto;border-radius:38px;
+    transform:translate(-50%,-46%) scale(.97);opacity:0;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s ease,visibility .4s}
   .modal.show{transform:translate(-50%,-50%) scale(1);opacity:1}
-  .grip,.m-nav{display:none}
-  .m-tbar{display:flex}
-  .m-body{padding:14px 20px 0}
-  .m-sec{padding:0 2px 6px}
-  .m-foot{padding:8px 2px 0}
-  .m-btns{display:flex;justify-content:flex-end;gap:10px;padding:18px 0 20px}
-  .m-group{border-radius:8px}
-  .m-row{min-height:38px;font-size:13px}
-  .m-in{font-size:13px}
+  .m-main{padding:18px 28px 30px}
+  .m-title{font-size:26px}
 }
 </style>
 </head>
@@ -114,7 +105,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#000;fon
   <button class="bt accept" id="b-accept">Accept</button>
   <button class="bt play" id="b-play"><i data-icon="play" data-s="18"></i>Play</button>
   <button class="bt plant" id="b-plant">Plant Seed</button>
-  <button class="bt plus" id="b-plus" aria-label="追加"></button>
+  <button class="bt glassbtn" id="b-pen" aria-label="新規追加"></button>
+  <button class="bt glassbtn" id="b-star" aria-label="お気に入りのみ表示" aria-pressed="false"></button>
   <button class="bt trig" id="b-menu"><span id="trig-l">並び替え</span><i data-icon="chev" data-s="18"></i></button>
   <div id="menu"><button class="mi">名前順</button><button class="mi">日付順</button><button class="mi">お気に入り</button></div>
   <nav id="tab">
@@ -133,40 +125,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf0;color:#000;fon
 <div id="mask" class="mask"></div>
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <div class="grip"></div>
-
-  <!-- スマホ：ナビゲーションバー -->
-  <div class="m-nav">
-    <button class="m-tx" data-act="cancel">キャンセル</button>
+  <button class="m-x" data-act="cancel" aria-label="閉じる"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="m-main">
     <h2 class="m-title" id="m-title">新規追加</h2>
-    <button class="m-tx bold" data-act="ok" disabled>追加</button>
-  </div>
-
-  <!-- PC：ウィンドウのタイトルバー -->
-  <div class="m-tbar">
-    <button class="tl close" data-act="cancel" aria-label="閉じる"></button>
-    <span class="tl min" aria-hidden="true"></span>
-    <span class="tl zoom" aria-hidden="true"></span>
-    <span class="m-ttl">新規追加</span>
-  </div>
-
-  <div class="m-body">
-    <div class="m-sec">項目</div>
-    <div class="m-group">
-      <label class="m-row">
-        <span>名前</span>
-        <input id="m-in" class="m-in" placeholder="項目名" autocomplete="off">
-      </label>
-      <div class="m-row">
-        <span>お気に入り</span>
-        <label class="switch" id="fav-sw">
-          <input type="checkbox" id="m-fav" role="switch" aria-label="お気に入り">
-          <span class="knob"></span>
-        </label>
-      </div>
+    <p class="m-sub">一覧の末尾に追加されます</p>
+    <div class="m-field">
+      <input id="m-in" class="m-in" placeholder="項目名" autocomplete="off">
     </div>
-    <div class="m-foot">入力した項目は一覧の末尾に追加されます。</div>
-
-    <!-- PC：ウィンドウ下部のボタン -->
+    <div class="m-row">
+      <span>お気に入り</span>
+      <label class="switch" id="fav-sw">
+        <input type="checkbox" id="m-fav" role="switch" aria-label="お気に入り">
+        <span class="fill"></span>
+        <span class="knob"></span>
+      </label>
+    </div>
     <div class="m-btns">
       <button class="m-btn sub" data-act="cancel">キャンセル</button>
       <button class="m-btn pri" data-act="ok" disabled>追加</button>
@@ -203,7 +176,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uScene;
 uniform vec2 uRes;
-uniform vec4 uCard, uCancel, uAccept, uPlay, uPlant, uPlus, uSegT, uSegL, uTab, uTabL, uSearch, uMenu, uTrig, uCancelT, uAcceptT, uPlayT, uPlantT, uPlusT, uPlusG;
+uniform vec4 uCard, uCancel, uAccept, uPlay, uPlant, uPen, uStar, uSegT, uSegL, uTab, uTabL, uSearch, uMenu, uTrig, uCancelT, uAcceptT, uPlayT, uPlantT, uPenT, uStarT, uPenG, uStarG;
 uniform float uCardR, uSegStr, uTabStr, uMenuR;
 
 // 角丸矩形SDF（r = min(hw,hh) でカプセル・円になる）
@@ -236,11 +209,11 @@ vec2 grT(vec2 p, vec4 s, float r, vec4 st){
   return vec2(rbT(p+vec2(0.5,0.0),s,r,st)-rbT(p-vec2(0.5,0.0),s,r,st),
               rbT(p+vec2(0.0,0.5),s,r,st)-rbT(p-vec2(0.0,0.5),s,r,st));
 }
-// 線分（カプセル）SDF：プラス記号に使用
-float capd(vec2 p, vec2 a, vec2 b, float r){
+// 線分の距離
+float segD(vec2 p, vec2 a, vec2 b){
   vec2 pa = p - a, ba = b - a;
   float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-  return length(pa - ba * h) - r;
+  return length(pa - ba * h);
 }
 vec3 samp(vec2 px){
   vec2 u = clamp(px/uRes, 0.002, 0.998);
@@ -269,6 +242,24 @@ vec3 glass(vec3 base, vec2 p, float d, vec2 g, float str){
   c += vec3(bev*fac*0.12*str + rim*(0.1 + 0.16*fac));
   return mix(base, c, cov);
 }
+// ティント・ガラス（参考画像：ミント色の光沢と右上のハイライト）
+vec3 tglass(vec3 base, vec2 p, float d, vec2 g, float str, vec3 tint, float tA){
+  float cov = 1.0 - smoothstep(-0.7, 0.7, d);
+  if (cov <= 0.0) return base;
+  vec2 n = normalize(g + vec2(1e-5));
+  float depth = clamp(-d/16.0, 0.0, 1.0);
+  float bev = pow(1.0 - depth, 2.5);
+  vec2 o = -n * str * bev * 6.0;
+  vec3 c = vec3(samp(p + o*1.01).r, samp(p + o).g, samp(p + o*0.99).b);
+  c = mix(c, tint, tA);
+  c = mix(c, vec3(1.0), 0.14);
+  // 右上の白いハイライト（縁の近くだけ）
+  float spec = pow(max(dot(n, normalize(vec2(0.55,-0.83))), 0.0), 4.0) * smoothstep(-10.0, -0.8, d);
+  float rim = exp(-pow((d + 1.0)/0.9, 2.0));
+  c += spec * 0.45 + rim * 0.2;
+  c *= 1.0 - 0.04 * bev;
+  return mix(base, c, cov);
+}
 // ソリッド：青やグレーの塗り（縁に細い光）
 vec3 solid(vec3 base, vec2 p, float d, vec2 g, vec3 tint, float a){
   float cov = 1.0 - smoothstep(-0.7, 0.7, d);
@@ -284,10 +275,31 @@ vec3 shade(vec3 c, float d, float a){
   float s = (1.0 - smoothstep(0.0, 12.0, d)) * step(0.0, d);
   return c * (1.0 - a*s);
 }
+// ペン・アイコン（uPenG: xy=中心, z=半長, w=線の半径）
+float penD(vec2 p, vec4 v){
+  vec2 dir = normalize(vec2(0.7071, -0.7071));
+  return segD(p, v.xy - dir * v.z, v.xy + dir * v.z) - v.w;
+}
+// 星アイコンの輪郭（uStarG: xy=中心, z=外半径, w=塗り指定）
+float starD(vec2 p, vec2 c, float R, float w){
+  float r = R * 0.42;
+  float dm = 1e5;
+  vec2 prev = vec2(0.0);
+  for (int i = 0; i <= 10; i++){
+    float fi = float(i);
+    float rad = (mod(fi, 2.0) < 0.5) ? R : r;
+    float ang = -1.5708 + fi * 0.6283185;
+    vec2 v = c + rad * vec2(cos(ang), sin(ang));
+    if (i > 0) dm = min(dm, segD(p, prev, v));
+    prev = v;
+  }
+  return dm - w;
+}
 void main(){
   vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uRes;
   vec3 col = texture2D(uScene, vec2(vUv.x, 1.0 - vUv.y)).rgb;
   float d; vec2 g; vec4 s; float r; vec4 st;
+  vec3 MINT = vec3(0.80, 1.0, 0.97);
 
   // カード（ガラス）
   d = rb(p, uCard, uCardR); g = gr(p, uCard, uCardR);
@@ -301,24 +313,32 @@ void main(){
   st = uAcceptT; s = uAccept; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
   col = shade(col, d, 0.07); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
 
-  // Play（ガラス）
+  // Play（ピル型のミント・ガラス）
   st = uPlayT; s = uPlay; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.03); col = glass(col, p, d, g, 0.7);
+  col = shade(col, d, 0.03); col = tglass(col, p, d, g, 0.8, MINT, 0.5);
 
   // Plant Seed（青）
   st = uPlantT; s = uPlant; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
   col = shade(col, d, 0.07); col = solid(col, p, d, g, vec3(0.11,0.50,0.94), 1.0);
 
-  // 追加の丸（青）
-  st = uPlusT; s = uPlus; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
-  col = shade(col, d, 0.09); col = solid(col, p, d, g, vec3(0.09,0.45,0.93), 1.0);
+  // ペン（円形のミント・ガラス）
+  st = uPenT; s = uPen; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
+  col = shade(col, d, 0.04); col = tglass(col, p, d, g, 0.9, MINT, 0.5);
 
-  // 追加の丸の中のプラス記号（白）：WebGL内で描画
+  // 星（円形のミント・ガラス）
+  st = uStarT; s = uStar; r = min(s.z, s.w); d = rbT(p, s, r, st); g = grT(p, s, r, st);
+  col = shade(col, d, 0.04); col = tglass(col, p, d, g, 0.9, MINT, 0.5);
+
+  // アイコン（黒）：WebGL内で描画するので他の要素より前に出ない
   {
-    float pg = min(capd(p, uPlusG.xy + vec2(0.0, -uPlusG.z), uPlusG.xy + vec2(0.0, uPlusG.z), uPlusG.w),
-                   capd(p, uPlusG.xy + vec2(-uPlusG.z, 0.0), uPlusG.xy + vec2(uPlusG.z, 0.0), uPlusG.w));
-    float m = 1.0 - smoothstep(-0.6, 0.6, pg);
-    col = mix(col, vec3(1.0), m);
+    float pd = penD(p, uPenG);
+    float m = 1.0 - smoothstep(-0.5, 0.5, pd);
+    col = mix(col, vec3(0.04), m);
+  }
+  {
+    float sd = starD(p, uStarG.xy, uStarG.z, uStarG.w > 0.5 ? uStarG.z * 0.5 : 1.3);
+    float m = 1.0 - smoothstep(-0.5, 0.5, sd);
+    col = mix(col, vec3(0.04), m);
   }
 
   // 並び替えボタン（ガラス）とメニュー（ガラス）
@@ -367,7 +387,7 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 
 const U = {};
-['uScene','uRes','uCard','uCardR','uCancel','uAccept','uPlay','uPlant','uPlus','uSegT','uSegL','uTab','uTabL','uSearch','uSegStr','uTabStr','uMenu','uTrig','uMenuR','uCancelT','uAcceptT','uPlayT','uPlantT','uPlusT','uPlusG']
+['uScene','uRes','uCard','uCardR','uCancel','uAccept','uPlay','uPlant','uPen','uStar','uSegT','uSegL','uTab','uTabL','uSearch','uSegStr','uTabStr','uMenu','uTrig','uMenuR','uCancelT','uAcceptT','uPlayT','uPlantT','uPenT','uStarT','uPenG','uStarG']
   .forEach(n => U[n] = gl.getUniformLocation(pr, n));
 gl.uniform1i(U.uScene, 0);
 
@@ -383,6 +403,8 @@ const NPAT = ctx.createPattern(NZ, 'repeat');
 const FF = '-apple-system,BlinkMacSystemFont,Inter,"Noto Sans JP",sans-serif';
 const ROWS = ['空間オーディオ', 'ノイズ制御', 'ロスレス再生', 'Liquid Glass の反射'];
 const ROW_H = 64, ROW_BODY = 52;
+let favOnly = false;   // 星ボタン：お気に入りのみ表示
+const visibleRows = () => favOnly ? ROWS.filter(r => r.startsWith('★')) : ROWS;
 
 // ---------- State ----------
 const S = { W:0, H:0, d:1, t:0, scroll:0, sv:0, sd:false, ly:0, mT:0, m:0, smT:0, sm:0, search:false };
@@ -401,12 +423,13 @@ const tabBtns = [...tabEl.querySelectorAll('.ti')];
 // ボタン：押下時間・ドラッグ伸び・バネ戻り
 const BT = [
   { id:'b-cancel', u:'uCancel' }, { id:'b-accept', u:'uAccept' },
-  { id:'b-play', u:'uPlay' }, { id:'b-plant', u:'uPlant' }, { id:'b-plus', u:'uPlus' }
+  { id:'b-play', u:'uPlay' }, { id:'b-plant', u:'uPlant' },
+  { id:'b-pen', u:'uPen' }, { id:'b-star', u:'uStar' }
 ].map(o => Object.assign(o, {
   el: $(o.id), hw:0, hh:0, cx:0, cy:0, drag:false, sx:0, sy:0, mv:0, hold:0,
   gx:1, gy:1, vgx:0, vgy:0, tgx:1, tgy:1, press:1, ux:0, uy:0, pe:1
 }));
-const PLUS = BT[4];
+const PEN = BT[4], STAR = BT[5];
 
 // ---------- Layout ----------
 function resize(){
@@ -435,8 +458,10 @@ function resize(){
   const pY = CARD.y + ch + 22;
   const play = { x:CARD.x, y:pY, w:112, h:bh };
   const plant = { x:play.x + 112 + gap, y:pY, w:cw - 112 - gap, h:bh };
-  const plus = { x:W/2 - 32, y:pY + bh + 22, w:64, h:64 };
-  const rects = [cancel, accept, play, plant, plus];
+  const cy2 = pY + bh + 22;
+  const pen  = { x:W/2 - 40 - 32, y:cy2, w:64, h:64 };
+  const star = { x:W/2 + 40 - 32, y:cy2, w:64, h:64 };
+  const rects = [cancel, accept, play, plant, pen, star];
   BT.forEach((b, i) => {
     const q = rects[i];
     b.cx = q.x + q.w/2; b.cy = q.y + q.h/2; b.hw = q.w/2; b.hh = q.h/2;
@@ -486,10 +511,11 @@ function drawScene(t, W, H, sy){
 
   // リストは帯の中だけに描画（ボタンやタブバーと重ならないようクリップ）
   const cw = Math.min(W - 32, 520), cx = (W - cw) / 2;
+  const list = visibleRows();
   ctx.save();
   ctx.beginPath(); ctx.rect(0, BAND.y, W, BAND.h); ctx.clip();
   ctx.textAlign = 'left';
-  ROWS.forEach((txt, i) => {
+  list.forEach((txt, i) => {
     const y = BAND.y + i*ROW_H - sy;
     if (y > BAND.y + BAND.h || y < BAND.y - ROW_BODY) return;
     rr(cx, y, cw, ROW_BODY, 18);
@@ -511,7 +537,7 @@ function openModal(){
   mIn.value = ''; mFav.checked = false; favSw.classList.remove('on');
   syncOk();
   mask.classList.add('show'); modal.classList.add('show');
-  setTimeout(() => mIn.focus({ preventScroll: true }), 320);
+  setTimeout(() => mIn.focus({ preventScroll: true }), 350);
 }
 function closeModal(){
   mask.classList.remove('show'); modal.classList.remove('show');
@@ -524,7 +550,13 @@ function submitModal(){
   ROWS.push((mFav.checked ? '★ ' : '') + v);
   closeModal();
 }
-PLUS.el.addEventListener('click', () => { if (lastMv <= 6) openModal(); });
+PEN.el.addEventListener('click', () => { if (PEN.mv < 6) openModal(); });
+STAR.el.addEventListener('click', () => {
+  if (STAR.mv >= 6) return;
+  favOnly = !favOnly;
+  STAR.el.setAttribute('aria-pressed', String(favOnly));
+  S.scroll = 0; S.sv = 0;
+});
 mask.addEventListener('click', closeModal);
 document.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => {
   if (el.dataset.act === 'ok') submitModal(); else closeModal();
@@ -532,6 +564,13 @@ document.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click
 mIn.addEventListener('input', syncOk);
 mIn.addEventListener('keydown', e => { if (e.key === 'Enter') submitModal(); });
 mFav.addEventListener('change', () => favSw.classList.toggle('on', mFav.checked));
+// トグル：押している間はカプセルが伸びる
+const pressOn = () => favSw.classList.add('press');
+const pressOff = () => favSw.classList.remove('press');
+favSw.addEventListener('pointerdown', pressOn);
+favSw.addEventListener('pointerup', pressOff);
+favSw.addEventListener('pointercancel', pressOff);
+favSw.addEventListener('pointerleave', pressOff);
 
 // ---------- Input ----------
 BT.forEach(b => {
@@ -657,7 +696,7 @@ function frame(now){
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   S.t += dt;
   const W = S.W, H = S.H;
-  const maxS = Math.max(0, ROWS.length * ROW_H - (ROW_H - ROW_BODY) - BAND.h);
+  const maxS = Math.max(0, visibleRows().length * ROW_H - (ROW_H - ROW_BODY) - BAND.h);
 
   if (!S.sd) { S.scroll += S.sv * dt; S.sv *= Math.pow(0.02, dt); }
   if (S.scroll <= 0) { S.scroll = 0; S.sv = 0; S.mT = 0; }
@@ -745,8 +784,10 @@ function frame(now){
     b.el.style.transform = `rotate(${a}deg) scale(${k * pe}, ${pe}) rotate(${-a}deg)`;
     b.el.style.opacity = Math.min(1, Math.max(0, E));
   });
-  // プラス記号：ボタンの伸縮に合わせて WebGL 内で描画（xy=中心, z=腕の長さ, w=線の太さ）
-  gl.uniform4f(U.uPlusG, PLUS.cx, PLUS.cy, 7.6 * PLUS.pe, 1.2 * PLUS.pe);
+  // アイコン：ボタンの伸縮に合わせて WebGL 内で描画
+  gl.uniform4f(U.uPenG, PEN.cx, PEN.cy, 9 * PEN.pe, 1.1 * PEN.pe);
+  gl.uniform4f(U.uStarG, STAR.cx, STAR.cy, 10 * STAR.pe, favOnly ? 1 : 0);
+
   gl.uniform4f(U.uSegT, ...cap(SEG));
   gl.uniform4f(U.uSegL, ...lensCap(SEG, seg.x, 4, seg.sc, seg.v));
   gl.uniform1f(U.uSegStr, 1.2 + 0.24 * seg.press);
